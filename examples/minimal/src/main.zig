@@ -54,13 +54,15 @@ fn mainImpl() !void {
 
         // Draw a vector ship/triangle at the current position.
         // Scale is in design-space pixels (app.screen.scale = base_scale = 38.0).
+        // Color is optional: null draws white (the default). Colored-vector
+        // games (Tempest, Tetris, ...) pass their own color per call.
         ctx.drawLines(pos, app.screen.scale, 0, &.{
             .{ .x = -0.4, .y = -0.5 },
             .{ .x = 0.0, .y = 0.5 },
             .{ .x = 0.4, .y = -0.5 },
             .{ .x = 0.3, .y = -0.4 },
             .{ .x = -0.3, .y = -0.4 },
-        }, true, vgame.Color.white);
+        }, true, null);
 
         // Draw a number in the top-left corner
         ctx.drawNumber(@intFromFloat(pos.x), .{ .x = 200, .y = 100 });

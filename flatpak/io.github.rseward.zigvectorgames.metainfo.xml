@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.rseward.zigvectorgames</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Vector Games</name>
+  <summary>Collection of vector-graphics arcade games built on the vgame platform</summary>
+  <description>
+    <p>A collection of classic arcade games rendered in crisp vector graphics,
+    built on the zigvectorgames (vgame) platform. Includes VecPong (Pong with AI
+    opponent), VecLander (Lunar Lander), VecInvaders (Space Invaders with
+    destructible bunkers), VecTetris (Tetris with SRS rotation and background
+    music), and VecBlackhole (Schwarzschild black hole simulator).</p>
+    <p>All games feature MSAA 4x anti-aliasing, bloom/glow post-processing for
+    a soft CRT-vector look, letterbox scaling for any display, and Xbox
+    gamepad support.</p>
+  </description>
+  <launchable type="desktop-id">io.github.rseward.zigvectorgames.vecpong.desktop</launchable>
+  <launchable type="desktop-id">io.github.rseward.zigvectorgames.veclander.desktop</launchable>
+  <launchable type="desktop-id">io.github.rseward.zigvectorgames.vecinvaders.desktop</launchable>
+  <launchable type="desktop-id">io.github.rseward.zigvectorgames.vectetris.desktop</launchable>
+  <launchable type="desktop-id">io.github.rseward.zigvectorgames.vecblackhole.desktop</launchable>
+  <content_rating type="oars-1.1" />
+  <url type="homepage">https://github.com/rseward/zigvectorgames</url>
+  <releases>
+    <release version="0.1.0" date="2025-08-30">
+      <description>
+        <p>Initial release of the vgame vector game platform with five sample
+        games: VecPong, VecLander, VecInvaders, VecTetris, and
+        VecBlackhole.</p>
+      </description>
+    </release>
+  </releases>
+</component>

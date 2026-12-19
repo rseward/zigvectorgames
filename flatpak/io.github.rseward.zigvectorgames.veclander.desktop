@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=VecLander
+Comment=Vector-graphics Lunar Lander with velocity-safe landing detection
+Exec=vgame-launch veclander
+Icon=io.github.rseward.zigvectorgames
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=lander;lunar;arcade;vector;

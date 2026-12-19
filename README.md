@@ -9,5 +9,8 @@ A 2D vector based game engine (zig and raylib)
   - Can be disabled per-game via `AppConfig{ .glow = false }`
 - Letterbox scaling: games work in a fixed design resolution, the engine
   scales to any window size
+- Colored vectors: every drawing primitive takes a color, so games like
+  Tempest or Tetris can color each object independently; pass `null` to
+  draw in white (the default)
 - Audio: load and play WAV sound clips by index
 - Particles, overlays, vector 7-segment numbers, and bitmap text

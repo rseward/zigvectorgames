@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=VecBlackhole
+Comment=Schwarzschild black hole simulator with star field and gravitational lensing
+Exec=vgame-launch vecblackhole
+Icon=io.github.rseward.zigvectorgames
+Terminal=false
+Categories=Game;Simulation;
+Keywords=blackhole;gravity;simulation;space;vector;

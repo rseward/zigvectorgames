@@ -220,6 +220,16 @@ const RawJoystick = if (is_linux) struct {
     }
 };
 
+// ── Detected input (for control remapping) ────────────────────────
+
+/// What kind of input was detected during remapping.
+pub const DetectedInput = union(enum) {
+    button: rl.GamepadButton,
+    trigger: struct { axis: rl.GamepadAxis, value: f32 },
+    stick: struct { axis: rl.GamepadAxis, value: f32 },
+    key: rl.KeyboardKey,
+};
+
 // ── Binding definitions ───────────────────────────────────────────
 
 pub const KeyBinding = struct {
@@ -351,6 +361,73 @@ pub const InputManager = struct {
         if (!self.connected) return "";
         if (self.use_raw) return self.raw_js.nameSlice();
         return rl.getGamepadName(self.gamepad_index);
+    }
+
+    // ── Public wrappers for remapping (expose private gamepad readers) ──
+
+    /// Check if a specific gamepad button is currently down (public).
+    pub fn isGamepadButtonDown(self: *const InputManager, btn: rl.GamepadButton) bool {
+        return self.gamepadButtonDown(btn);
+    }
+
+    /// Get the current value of a gamepad axis, -1.0 to +1.0 (public).
+    pub fn getGamepadAxis(self: *const InputManager, axis: rl.GamepadAxis) f32 {
+        return self.gamepadAxis(axis);
+    }
+
+    /// Scan all gamepad buttons and axes for any input past a threshold.
+    /// Returns the first detected input, or null if nothing is pressed.
+    /// Used by the control remapper to capture arbitrary button/stick presses.
+    pub fn detectAnyGamepadInput(self: *InputManager) ?DetectedInput {
+        if (!self.connected) return null;
+
+        // Check all buttons (skip .unknown = 0)
+        for (1..18) |b| {
+            const btn: rl.GamepadButton = @enumFromInt(b);
+            if (self.gamepadButtonDown(btn)) {
+                // Wait for release to avoid double-triggering
+                return .{ .button = btn };
+            }
+        }
+
+        // Check trigger axes (left_trigger, right_trigger)
+        // Triggers rest at 0 and go to +1 when pressed
+        for ([_]rl.GamepadAxis{ .left_trigger, .right_trigger }) |axis| {
+            const val = self.gamepadAxis(axis);
+            if (val > 0.5) {
+                return .{ .trigger = .{ .axis = axis, .value = val } };
+            }
+        }
+
+        // Check stick axes (left_x, left_y, right_x, right_y)
+        // Sticks rest at 0 and deflect to -1..+1
+        for ([_]rl.GamepadAxis{ .left_x, .left_y, .right_x, .right_y }) |axis| {
+            const val = self.gamepadAxis(axis);
+            if (@abs(val) > 0.5) {
+                return .{ .stick = .{ .axis = axis, .value = val } };
+            }
+        }
+
+        return null;
+    }
+
+    /// Scan all keyboard keys for any press. Returns the first detected key,
+    /// or null. Used by the control remapper to capture arbitrary key presses.
+    pub fn detectAnyKey() ?rl.KeyboardKey {
+        // Check printable keys (a-z, 0-9, space, etc.)
+        for ([_]rl.KeyboardKey{
+            .space, .apostrophe, .comma, .minus, .period, .slash,
+            .zero, .one, .two, .three, .four, .five, .six, .seven, .eight, .nine,
+            .semicolon, .equal,
+            .a, .b, .c, .d, .e, .f, .g, .h, .i, .j, .k, .l, .m,
+            .n, .o, .p, .q, .r, .s, .t, .u, .v, .w, .x, .y, .z,
+            .enter, .tab, .backspace, .insert, .delete,
+            .right, .left, .down, .up,
+            .page_up, .page_down, .home, .end,
+        }) |key| {
+            if (rl.isKeyPressed(key)) return key;
+        }
+        return null;
     }
 
     // ── Private: auto-detection ──

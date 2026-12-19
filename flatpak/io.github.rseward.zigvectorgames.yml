@@ -1,0 +1,91 @@
+app-id: io.github.rseward.zigvectorgames
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+command: vgame-launch
+
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --socket=pulseaudio
+  - --device=all
+
+modules:
+  # ── Module 1: Zig 0.15.2 toolchain ──────────────────────────
+  - name: zig
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /opt/zig
+      - cp -r ./* /opt/zig
+      - chmod a+x /opt/zig/zig
+    sources:
+      - type: archive
+        url: https://ziglang.org/download/0.15.2/zig-x86_64-linux-0.15.2.tar.xz
+        sha256: 02aa270f183da276e5b5920b1dac44a63f1a49e55050ebde3aecc9eb82f93239
+        only-arches:
+          - x86_64
+      - type: archive
+        url: https://ziglang.org/download/0.15.2/zig-aarch64-linux-0.15.2.tar.xz
+        sha256: 958ed7d1e00d0ea76590d27666efbf7a932281b3d7ba0c6b01b0ff26498f667f
+        only-arches:
+          - aarch64
+
+  # ── Module 2: zigvectorgames (vgame platform + sample games) ───
+  # Note: The vgame library and example games fetch raylib-zig via git
+  # in build.zig.zon. The build.sh script uses --share=network during
+  # the flatpak build phase to allow fetching dependencies. If using
+  # flatpak-builder directly, you may need to vendor dependencies or
+  # enable network access during the build.
+  - name: zigvectorgames
+    buildsystem: simple
+    build-options:
+      append-path: /opt/zig
+    build-commands:
+      # Build the vgame platform library first (both X11 + Wayland backends)
+      - zig build -Dlinux_display_backend=both
+      # Build each sample game with ReleaseFast (both X11 + Wayland backends)
+      - cd examples/vecpong && zig build -Dlinux_display_backend=both --release=fast
+      - cd examples/veclander && zig build -Dlinux_display_backend=both --release=fast
+      - cd examples/vecinvaders && zig build -Dlinux_display_backend=both --release=fast
+      - cd examples/vectetris && zig build -Dlinux_display_backend=both --release=fast
+      - cd examples/vecblackhole && zig build -Dlinux_display_backend=both --release=fast
+      # Install binaries
+      - install -Dm755 examples/vecpong/zig-out/bin/vecpong /app/bin/vecpong
+      - install -Dm755 examples/veclander/zig-out/bin/veclander /app/bin/veclander
+      - install -Dm755 examples/vecinvaders/zig-out/bin/vecinvaders /app/bin/vecinvaders
+      - install -Dm755 examples/vectetris/zig-out/bin/vectetris /app/bin/vectetris
+      - install -Dm755 examples/vecblackhole/zig-out/bin/vecblackhole /app/bin/vecblackhole
+      # Install launch wrapper
+      - install -Dm755 flatpak/vgame-launch.sh /app/bin/vgame-launch
+      # Install resources for games that have them
+      - mkdir -p /app/share/zigvectorgames/vecinvaders/resources
+      - cp examples/vecinvaders/resources/*.wav /app/share/zigvectorgames/vecinvaders/resources/
+      - mkdir -p /app/share/zigvectorgames/vectetris/resources
+      - cp examples/vectetris/resources/*.xm /app/share/zigvectorgames/vectetris/resources/
+      # Create resource directories for games without resources (for launch wrapper cd)
+      - mkdir -p /app/share/zigvectorgames/vecpong
+      - mkdir -p /app/share/zigvectorgames/veclander
+      - mkdir -p /app/share/zigvectorgames/vecblackhole
+      # Install desktop entries
+      - install -Dm644 flatpak/io.github.rseward.zigvectorgames.vecpong.desktop
+          /app/share/applications/io.github.rseward.zigvectorgames.vecpong.desktop
+      - install -Dm644 flatpak/io.github.rseward.zigvectorgames.veclander.desktop
+          /app/share/applications/io.github.rseward.zigvectorgames.veclander.desktop
+      - install -Dm644 flatpak/io.github.rseward.zigvectorgames.vecinvaders.desktop
+          /app/share/applications/io.github.rseward.zigvectorgames.vecinvaders.desktop
+      - install -Dm644 flatpak/io.github.rseward.zigvectorgames.vectetris.desktop
+          /app/share/applications/io.github.rseward.zigvectorgames.vectetris.desktop
+      - install -Dm644 flatpak/io.github.rseward.zigvectorgames.vecblackhole.desktop
+          /app/share/applications/io.github.rseward.zigvectorgames.vecblackhole.desktop
+      # Install icons (128x128 and 256x256)
+      - install -Dm644 flatpak/io.github.rseward.zigvectorgames.png
+          /app/share/icons/hicolor/128x128/apps/io.github.rseward.zigvectorgames.png
+      - install -Dm644 flatpak/io.github.rseward.zigvectorgames-256.png
+          /app/share/icons/hicolor/256x256/apps/io.github.rseward.zigvectorgames.png
+      # Install AppStream metainfo
+      - install -Dm644 flatpak/io.github.rseward.zigvectorgames.metainfo.xml
+          /app/share/metainfo/io.github.rseward.zigvectorgames.metainfo.xml
+    sources:
+      - type: dir
+        path: ..

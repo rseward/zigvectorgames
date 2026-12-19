@@ -7,9 +7,15 @@
 // Usage:
 //   const ctx = app.beginRender();
 //   defer ctx.end();
-//   ctx.drawLines(pos, scale, rot, &points, true, .white);
+//   ctx.drawLines(pos, scale, rot, &points, true, vgame.Color.white);
+//   ctx.drawLines(pos, scale, rot, &points, true, null); // null = default white
 //   ctx.drawNumber(score, pos);
 //   ctx.drawCircle(pos, radius, .green);
+//
+// Color: vector/shape primitives take ?rl.Color — pass null (or omit the
+// argument's value) to draw in white, the default vector-game color. Games
+// with colored vectors (Tempest-style lanes, tetromino pieces, etc.) pass
+// their own color per call.
 
 const std = @import("std");
 const rl = @import("raylib");
@@ -204,6 +210,7 @@ pub const RenderContext = struct {
     /// Draw connected line segments with transformation (translate, scale, rotate).
     /// `points` are in design-space (unit-scale), transformed by org/scale/rot.
     /// `connect` = true closes the polygon (last point connects to first).
+    /// `color` = null draws white (the default).
     pub fn drawLines(
         self: *const RenderContext,
         org: Vector2,
@@ -211,9 +218,9 @@ pub const RenderContext = struct {
         rot: f32,
         points: []const Vector2,
         connect: bool,
-        color: rl.Color,
+        color: ?rl.Color,
     ) void {
-        drawLinesRawThick(org, scale, rot, points, connect, color, self.line_thickness);
+        drawLinesRawThick(org, scale, rot, points, connect, color orelse rl.Color.white, self.line_thickness);
     }
 
     /// Draw a number using vector line segments (7-segment style digits).
@@ -226,28 +233,28 @@ pub const RenderContext = struct {
         text.drawNumber(n, pos, self.screen.scale, color, drawLinesRaw);
     }
 
-    /// Draw a filled circle.
-    pub fn drawCircle(self: *const RenderContext, pos: Vector2, radius: f32, color: rl.Color) void {
+    /// Draw a filled circle. `color` = null draws white.
+    pub fn drawCircle(self: *const RenderContext, pos: Vector2, radius: f32, color: ?rl.Color) void {
         _ = self;
-        rl.drawCircleV(pos, radius, color);
+        rl.drawCircleV(pos, radius, color orelse rl.Color.white);
     }
 
-    /// Draw circle outline (lines only).
-    pub fn drawCircleLines(self: *const RenderContext, pos: Vector2, radius: f32, color: rl.Color) void {
+    /// Draw circle outline (lines only). `color` = null draws white.
+    pub fn drawCircleLines(self: *const RenderContext, pos: Vector2, radius: f32, color: ?rl.Color) void {
         _ = self;
-        rl.drawCircleLinesV(pos, radius, color);
+        rl.drawCircleLinesV(pos, radius, color orelse rl.Color.white);
     }
 
-    /// Draw a filled rectangle.
-    pub fn drawRect(self: *const RenderContext, rect: rl.Rectangle, color: rl.Color) void {
+    /// Draw a filled rectangle. `color` = null draws white.
+    pub fn drawRect(self: *const RenderContext, rect: rl.Rectangle, color: ?rl.Color) void {
         _ = self;
-        rl.drawRectangleRec(rect, color);
+        rl.drawRectangleRec(rect, color orelse rl.Color.white);
     }
 
-    /// Draw rectangle outline. Thickness is in pixels (f32).
-    pub fn drawRectLines(self: *const RenderContext, rect: rl.Rectangle, thickness: f32, color: rl.Color) void {
+    /// Draw rectangle outline. Thickness is in pixels (f32). `color` = null draws white.
+    pub fn drawRectLines(self: *const RenderContext, rect: rl.Rectangle, thickness: f32, color: ?rl.Color) void {
         _ = self;
-        rl.drawRectangleLinesEx(rect, thickness, color);
+        rl.drawRectangleLinesEx(rect, thickness, color orelse rl.Color.white);
     }
 
     /// Draw bitmap text (raylib default font).
@@ -257,19 +264,20 @@ pub const RenderContext = struct {
     }
 
     /// Draw a polyline at actual screen coordinates (no design-space transform).
-    /// Useful for terrain and other pre-positioned geometry.
-    pub fn drawPolyline(self: *const RenderContext, points: []const Vector2, thickness: f32, color: rl.Color) void {
+    /// Useful for terrain and other pre-positioned geometry. `color` = null draws white.
+    pub fn drawPolyline(self: *const RenderContext, points: []const Vector2, thickness: f32, color: ?rl.Color) void {
         _ = self;
+        const c = color orelse rl.Color.white;
         if (points.len < 2) return;
         for (0..points.len - 1) |i| {
-            rl.drawLineEx(points[i], points[i + 1], thickness, color);
+            rl.drawLineEx(points[i], points[i + 1], thickness, c);
         }
     }
 
-    /// Draw a single line from a to b.
-    pub fn drawLine(self: *const RenderContext, a: Vector2, b: Vector2, thickness: f32, color: rl.Color) void {
+    /// Draw a single line from a to b. `color` = null draws white.
+    pub fn drawLine(self: *const RenderContext, a: Vector2, b: Vector2, thickness: f32, color: ?rl.Color) void {
         _ = self;
-        rl.drawLineEx(a, b, thickness, color);
+        rl.drawLineEx(a, b, thickness, color orelse rl.Color.white);
     }
 
     // ── Design-space percentage helpers ───────────────────────────

@@ -107,10 +107,14 @@ help:
 	@echo "  make run-vectetris           Build and run VecTetris"
 	@echo "  make run-vecblackhole        Build and run VecBlackhole"
 	@echo ""
+	@echo "Flatpak targets:"
+	@echo "  make flatpak                 Build the Flatpak package"
+	@echo "  make flatpak-publish         Publish the Flatpak repository"
+	@echo ""
 	@echo "Other targets:"
 	@echo "  make list-samples            List available sample games"
 	@echo "  make deps                    Install Fedora system dependencies for raylib"
-	@echo "  make clean                   Remove all build outputs and caches"
+	@echo "  make clean                   Remove all build outputs, caches, and Flatpak artifacts"
 	@echo "  make help                    Show this help message"
 	@echo ""
 	@echo "Sample games: $(GAMES)"
@@ -121,13 +125,21 @@ help:
 	@echo "  make run-sample GAME=vectetris  # play tetris"
 	@echo "  make build-pi GAME=vecpong   # cross-compile pong for Raspberry Pi"
 
-# Remove all build outputs and caches.
+# Build the Flatpak package (see flatpak/build.sh for options).
+flatpak:
+	./flatpak/build.sh
+
+# Publish the Flatpak OSTree repository to the web server (see flatpak/pub.sh).
+flatpak-publish:
+	./flatpak/pub.sh
+
+# Remove all build outputs, caches, and Flatpak build artifacts.
 clean:
-	rm -rf zig-out .zig-cache
+	rm -rf zig-out .zig-cache flatpak-build flatpak-repo
 	@for game in $(GAMES); do \
 		rm -rf examples/$$game/zig-out examples/$$game/.zig-cache; \
 	done
 
 .PHONY: build build-samples build-samples-release build-sample run-sample \
          run-minimal run-vecpong run-veclander run-vecinvaders run-vectetris run-vecblackhole \
-         deps build-bazzite build-pi clean list-samples help
+         deps build-bazzite build-pi flatpak flatpak-publish clean list-samples help

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=VecInvaders
+Comment=Vector-graphics Space Invaders with bunkers and sound effects
+Exec=vgame-launch vecinvaders
+Icon=io.github.rseward.zigvectorgames
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=invaders;space;arcade;vector;

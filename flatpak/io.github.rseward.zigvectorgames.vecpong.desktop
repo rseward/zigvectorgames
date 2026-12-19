@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=VecPong
+Comment=Vector-graphics Pong with AI opponent and gamepad support
+Exec=vgame-launch vecpong
+Icon=io.github.rseward.zigvectorgames
+Terminal=false
+Categories=Game;ArcadeGame;
+Keywords=pong;arcade;vector;

@@ -2,8 +2,8 @@
 // Re-exports all sub-modules for convenient single-import usage.
 //
 // Games import vgame and get: App (lifecycle), RenderContext (vector drawing),
-// InputManager (keyboard+gamepad), AudioManager, Particles, overlays, and
-// math/collision helpers.
+// InputManager (keyboard+gamepad), AudioManager, Particles, overlays,
+// control remapping, and math/collision helpers.
 
 pub const rl = @import("raylib");
 
@@ -15,6 +15,11 @@ pub const InputManager = @import("input.zig").InputManager;
 pub const InputBindings = @import("input.zig").InputBindings;
 pub const KeyBinding = @import("input.zig").KeyBinding;
 pub const GamepadBinding = @import("input.zig").GamepadBinding;
+pub const DetectedInput = @import("input.zig").DetectedInput;
+pub const MutableBindings = @import("remap.zig").MutableBindings;
+pub const ControlRemapper = @import("remap.zig").ControlRemapper;
+pub const loadBindings = @import("remap.zig").loadBindings;
+pub const RemapState = @import("remap.zig").RemapState;
 pub const AudioManager = @import("audio.zig").AudioManager;
 pub const AudioConfig = @import("audio.zig").AudioConfig;
 pub const Particles = @import("particles.zig").Particles;

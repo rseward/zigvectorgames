@@ -33,6 +33,12 @@ pub const App = struct {
     allocator: std.mem.Allocator,
     initialized: bool = false,
 
+    /// When true (default), pressing Escape exits the game via frame()
+    /// returning false. Games that need to handle Escape themselves (e.g.
+    /// a control remapping screen) set this to false to suppress the
+    /// auto-exit, then restore it to true when done.
+    exit_on_escape: bool = true,
+
     // Glow post-processing
     glow_target: ?rl.RenderTexture2D = null,
     glow_blur: ?rl.RenderTexture2D = null,
@@ -71,6 +77,13 @@ pub const App = struct {
         screen.update();
 
         rl.setTargetFPS(config.target_fps);
+
+        // Disable raylib's built-in auto-exit on Escape. By default raylib
+        // treats Escape as an exit key — windowShouldClose() returns true
+        // when Escape is pressed. We handle Escape ourselves in frame()
+        // instead, so games (and the control remapper) can intercept it.
+        rl.setExitKey(.null);
+        std.debug.print("App.init: setExitKey(.null) called — raylib auto-exit on ESC disabled\n", .{});
 
         var app: App = .{
             .screen = screen,
@@ -137,6 +150,14 @@ pub const App = struct {
     /// needing to define a fullscreen action in its Action enum.
     pub fn frame(self: *App) bool {
         if (rl.windowShouldClose()) return false;
+
+        // Default Escape-to-exit behavior. Games that need to handle
+        // Escape themselves (e.g. control remapping) set
+        // exit_on_escape = false to suppress this.
+        if (rl.isKeyPressed(.escape)) {
+            std.debug.print("ESC: exit_on_escape={}, remapper may handle\n", .{self.exit_on_escape});
+            if (self.exit_on_escape) return false;
+        }
 
         // Platform-level fullscreen toggle (always available, regardless of
         // game state). The per-frame screen.changed() check below catches the

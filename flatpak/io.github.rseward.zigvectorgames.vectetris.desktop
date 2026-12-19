@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=VecTetris
+Comment=Vector-graphics Tetris with SRS rotation and background music
+Exec=vgame-launch vectetris
+Icon=io.github.rseward.zigvectorgames
+Terminal=false
+Categories=Game;BlocksGame;
+Keywords=tetris;blocks;arcade;vector;
